@@ -157,11 +157,13 @@ export default defineHook({
 mutation lands in time). For `regenerate`, the hook owns the stop condition via
 `ctx.payload.response.regenerationCount` (`0` on the first pass); the engine
 enforces a hard safety cap. If a pass returns both, `regenerate` wins.
-**Caveat:** replay re-executes the whole turn, **tools included** — enable a
-`regenerate` hook only where the turn is side-effect-free or its tools are
-idempotent, and note that deterministic (`temperature: 0`) turns reproduce the
-same output and merely exhaust the cap (it suits sporadic output corruption, not
-systematic errors).
+**Caveat:** on engines that predate `ctx.idempotencyKey`, replay re-executes the
+whole turn, **tools included** — there, enable a `regenerate` hook only where the
+turn is side-effect-free or its tools are idempotent. Engines that hand tools
+`ctx.idempotencyKey` run no tool in a regenerated pass after tools ran: a call
+the turn already made gets its recorded result back, any other is answered as not
+run. Deterministic (`temperature: 0`) turns reproduce the same output and merely
+exhaust the cap (it suits sporadic output corruption, not systematic errors).
 
 ## Asking a model from a tool (`ctx.ai`)
 
@@ -184,6 +186,27 @@ tier, never a provider or a model. Hooks have had the same `ctx.ai` from the sta
 `ctx.ai` is absent on engines that predate it, so keep a fallback while your plugin
 supports them. `ctx.abortSignal` is the same "nobody waits any more" signal for any
 other long work, such as a `fetch`.
+
+## Writing to an outside system once (`ctx.idempotencyKey`)
+
+`ctx.idempotencyKey` names this call of the tool in this run of the turn. It comes
+from the run, the model step and the call's index in that step, so it stays the
+same if this call is made again for the same run, and differs for every other
+call, the same tool called twice with the same input included. Pass it where the
+outside system accepts one:
+
+```ts
+execute: async ({ amount }, ctx) => {
+  const res = await fetch("https://api.example.com/payments", {
+    method: "POST",
+    headers: ctx.idempotencyKey ? { "Idempotency-Key": ctx.idempotencyKey } : {},
+    body: JSON.stringify({ amount }),
+  });
+  // ...
+},
+```
+
+It is absent outside a turn and on engines that predate it.
 
 ## The agent's knowledge base (`ctx.knowledge`)
 
