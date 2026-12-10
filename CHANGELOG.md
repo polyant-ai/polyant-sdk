@@ -10,6 +10,14 @@ Consumers reference a release by its git tag:
 
 ## [Unreleased]
 
+### Added
+
+- `ctx.idempotencyKey` on `ToolContext`: names one call of the tool in one run
+  of a turn, from the run, the model step and the call's index in it, so a tool
+  that writes to an outside system can pass it on as that system's idempotency
+  key. Optional: absent outside a turn and on engines that predate it, so a
+  plugin keeps working without it. Additive: a minor release.
+
 ## [1.12.0] - 2026-11-02
 
 ### Added
