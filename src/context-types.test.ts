@@ -137,3 +137,10 @@ describe("ArtifactApi contract", () => {
     });
   }
 });
+
+describe("ToolContext.idempotencyKey", () => {
+  it("is optional, so a context from an engine that predates it still type-checks", () => {
+    expect(stubCtx().idempotencyKey).toBeUndefined();
+    expect(stubCtx({ idempotencyKey: "run.0.1" }).idempotencyKey).toBe("run.0.1");
+  });
+});

@@ -366,4 +366,11 @@ export interface ToolContext {
    *  or the tool's deadline passed. Pass it to long work (fetch, LLM calls) so
    *  it stops. Absent on engines that predate it. */
   abortSignal?: AbortSignal;
+  /** Names this call of the tool in this run of the turn: derived from the run,
+   *  the model step and the call's index in it (never the provider's tool call
+   *  id), so it is the same if this call is made again for the same run and
+   *  differs for every other call. Pass it as the idempotency key of a write to
+   *  an outside system, so a repeated call is recognised there. Absent outside a
+   *  turn and on engines that predate it. */
+  idempotencyKey?: string;
 }

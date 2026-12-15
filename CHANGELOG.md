@@ -10,6 +10,16 @@ Consumers reference a release by its git tag:
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-15
+
+### Added
+
+- `ctx.idempotencyKey` on `ToolContext`: names one call of the tool in one run
+  of a turn, from the run, the model step and the call's index in it, so a tool
+  that writes to an outside system can pass it on as that system's idempotency
+  key. Optional: absent outside a turn and on engines that predate it, so a
+  plugin keeps working without it. Additive: a minor release.
+
 ## [1.12.0] - 2026-11-02
 
 ### Added
@@ -167,7 +177,8 @@ Consumers reference a release by its git tag:
   with `normalizeRequiredSecrets` and `requiredSecretKeys`, and the stateless
   tool-authoring types, under the Apache-2.0 licence.
 
-[Unreleased]: https://github.com/polyant-ai/polyant-sdk/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/polyant-ai/polyant-sdk/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/polyant-ai/polyant-sdk/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/polyant-ai/polyant-sdk/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/polyant-ai/polyant-sdk/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/polyant-ai/polyant-sdk/compare/v1.9.0...v1.10.0
